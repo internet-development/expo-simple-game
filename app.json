@@ -3,7 +3,7 @@
     "name": "simple-game",
     "slug": "simple-game",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "landscape",
     "icon": "./assets/images/icon.png",
     "scheme": "simplegame",
     "userInterfaceStyle": "automatic",
