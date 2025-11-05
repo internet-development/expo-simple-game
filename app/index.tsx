@@ -1,6 +1,6 @@
 import { DeviceMotion } from "expo-sensors";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Dimensions, Pressable, StyleSheet, View } from "react-native";
 
 interface Player {
   x: number;
@@ -66,16 +66,30 @@ export default function Index() {
   }, []);
 
   function init() {
+    const dimensions = Dimensions.get("window");
+
+    game.current.launchPad.x = Math.random() * dimensions.width;
+    game.current.launchPad.y = Math.random() * dimensions.height;
+
+    game.current.landingPad.x = Math.random() * dimensions.width;
+    game.current.landingPad.y = Math.random() * dimensions.height;
+
     game.current.player.vx = 0;
     game.current.player.vy = 0;
-    
-    game.current.player.x = game.current.launchPad.x + game.current.launchPad.width / 2 - game.current.player.width / 2;
-    game.current.player.y = game.current.launchPad.y - game.current.player.height;
+
+    game.current.player.x =
+      game.current.launchPad.x +
+      game.current.launchPad.width / 2 -
+      game.current.player.width / 2;
+    game.current.player.y =
+      game.current.launchPad.y - game.current.player.height;
   }
 
   useEffect(() => {
-    init();
-    
+    setTimeout(() => {
+      init();
+    }, 50);
+
     const update = (time: number) => {
       // TODO: compute automatically based on frame time
       const delta = 1 / 60;
@@ -95,14 +109,32 @@ export default function Index() {
       game.current.player.y += game.current.player.vy * delta;
 
       // Handle launch pad collision
-      if (isPlayerIntersectingPad(game.current.player, game.current.launchPad)) {
+      if (
+        isPlayerIntersectingPad(game.current.player, game.current.launchPad)
+      ) {
         game.current.player.vy = Math.min(game.current.player.vy, 0);
 
-        game.current.player.y = Math.min(game.current.player.y, game.current.launchPad.y - game.current.player.height);
+        game.current.player.y = Math.min(
+          game.current.player.y,
+          game.current.launchPad.y - game.current.player.height
+        );
       }
 
       // Handle win condition
-      if (isPlayerIntersectingPad(game.current.player, game.current.landingPad)) {
+      if (
+        isPlayerIntersectingPad(game.current.player, game.current.landingPad)
+      ) {
+        init();
+      }
+
+      // Handle out of bounds
+      const dimensions = Dimensions.get("window");
+      if (
+        game.current.player.x < -game.current.player.width ||
+        game.current.player.x > dimensions.width ||
+        game.current.player.y < -game.current.player.height ||
+        game.current.player.y > dimensions.height
+      ) {
         init();
       }
 
